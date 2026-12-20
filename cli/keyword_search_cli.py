@@ -1,6 +1,6 @@
 import argparse
 
-from lib.keyword_search import search_movies
+from lib.keyword_search import search_movies, build_command, tf_command, idf_command, tfidf_command
 
 
 def main() -> None:
@@ -8,7 +8,21 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     search_parser = subparsers.add_parser("search", help="Search movies using keywords")
+
     search_parser.add_argument("query", type=str, help="Search query")
+    
+    subparsers.add_parser("build", help="Build the inverted index")
+
+    tf_parser = subparsers.add_parser("tf", help="Get term frequency in a document")
+    tf_parser.add_argument("doc_id", type=int, help="Document ID")
+    tf_parser.add_argument("term", type=str, help="Term to look up")
+
+    idf_parser = subparsers.add_parser("idf", help="Get inverse document frequency of a term")
+    idf_parser.add_argument("term", type=str, help="Term to look up")
+
+    tfidf_parser = subparsers.add_parser("tfidf", help="Get TF-IDF score of a term in a document")
+    tfidf_parser.add_argument("doc_id", type=int, help="Document ID")
+    tfidf_parser.add_argument("term", type=str, help="Term to look up")
 
     args = parser.parse_args()
 
@@ -17,7 +31,17 @@ def main() -> None:
             print(f"Searching for: {args.query}")
             results = search_movies(args.query)
             for i, movie in enumerate(results, start=1):
-                print(f"{i}. {movie['title']}")
+                print(f"{i}. {movie['title']} (ID: {movie['id']})")
+        case "build":
+            build_command()
+        case "tf":
+            tf_command(args.doc_id, args.term)
+        case "idf":
+            idf = idf_command(args.term)
+            print(f"Inverase document frequency of '{args.term}': {idf:.2f}")
+        case "tfidf":
+            tf_idf = tfidf_command(args.doc_id, args.term)
+            print(f"TF-IDF score of '{args.term}' in document '{args.doc_id}': {tf_idf:.2f}")
         case _:
             parser.print_help()
 
